@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon agenda 2027</title>
+<meta name="theme-color" content="#fbe6ed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre, joyeux, carnet intime d'une maman qui prend soin d'elle
+   IDEA: un planner papier à intercalaires pastel, avec washi tape, qu'on remplit au Pencil
+   PICTURE: bouquet de tulipes et ruban en couverture ; ensuite l'agenda lui-même est l'image
+   COLOUR and TYPE: rose poudré dominant, lilas en soutien, framboise en accent ; Dancing Script + Nunito
+   LAYOUT: feuille centrée (820px max), en-tête collant à onglets, barre d'outils Pencil flottante en bas */
+:root{color-scheme:light dark;--bg:light-dark(#fbe6ed,#2a1724);--hd:light-dark(#4a2c3d,#fbe3ec);--paper:#fffafc;--ink:#4a2c3d;--soft:#9b7389;--rose:#e86a92;--blush:#f9d3df;--lilac:#d9c8f0;--mint:#cdeee0;--peach:#ffdcc8;--gold:#f6dfa8;--line:#f0d5df}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--hd);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:190px}
+.script{font-family:"Dancing Script",cursive;font-weight:700;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--rose) 25%,transparent)}
+.top{display:flex;align-items:center;gap:12px;max-width:860px;margin:0 auto;padding:10px 16px 4px}
+.brand{font-size:30px;color:var(--rose);text-decoration:none;margin-inline-end:auto}
+#st{font-size:13px;color:light-dark(#9b7389,#d9b3c6)}
+.today{border:0;background:var(--rose);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;min-height:40px}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:860px;margin:0 auto;padding:6px 16px 10px;scrollbar-width:none}
+.tabs a{flex:none;text-decoration:none;padding:8px 14px;border-radius:14px 14px 6px 6px;font-weight:700;font-size:15px;background:light-dark(#fff,#3a2232);color:var(--hd);min-height:40px;display:flex;align-items:center;border-bottom:3px solid var(--tc,var(--blush))}
+.tabs a.on{background:var(--tc,var(--blush));color:#4a2c3d}
+</style>
+<header>
+  <div class="top"><a class="brand script" href="#accueil">Mon agenda 2027</a><span id="st">Enregistré sur cet appareil</span><button class="today" id="today">Aujourd'hui</button></div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<style>
+main{max-width:860px;margin:18px auto 0;padding:0 16px}
+.sheet{position:relative;background:var(--paper);color:var(--ink);border-radius:22px;box-shadow:0 1px 0 #fff inset,0 18px 40px -18px rgba(150,60,100,.35),0 2px 6px rgba(150,60,100,.12);padding:34px clamp(16px,4vw,34px) 40px}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:150px;height:28px;transform:translateX(-50%) rotate(-2deg);background:repeating-linear-gradient(45deg,#f7b6c9 0 8px,#fbd3df 8px 16px);opacity:.9;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.06)}
+#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border-radius:22px}
+body.inkmode #ink{pointer-events:auto;cursor:crosshair}
+h1.ttl{font-size:clamp(40px,7vw,56px);color:var(--rose);margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 22px}
+h2.script{font-size:36px;color:var(--rose);margin:30px 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:16px 0}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin:16px 0}
+.grid2>.card,.grid4>.card{margin:0}
+.card h3{margin:-14px -16px 12px;padding:10px 16px;border-radius:16px 16px 0 0;background:var(--cc,var(--blush));font-size:17px;font-weight:800;color:#4a2c3d}
+.c-lilac{--cc:var(--lilac)}.c-mint{--cc:var(--mint)}.c-peach{--cc:var(--peach)}.c-gold{--cc:var(--gold)}
+input.ln,textarea,.name{width:100%;border:0;background:transparent;color:var(--ink);font:16px/1.5 Nunito,sans-serif;padding:7px 2px;border-bottom:1.5px dashed var(--line);outline:none}
+input.ln:focus,textarea:focus{border-bottom-color:var(--rose);background:#fff5f8}
+textarea{resize:none;border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px;background:repeating-linear-gradient(#fff 0 31px,#f6e4ea 31px 32px);line-height:32px}
+input.big{font-size:22px;font-weight:700;color:var(--rose)}
+::placeholder{color:#c9a9b8}
+.ck{display:flex;align-items:center;gap:8px}
+.ck input[type=checkbox]{appearance:none;flex:none;width:24px;height:24px;border:2px solid #f2a7bf;border-radius:8px;margin:0;display:grid;place-items:center;background:#fff}
+.ck input[type=checkbox]:checked{background:var(--rose);border-color:var(--rose)}
+.ck input[type=checkbox]:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck input:checked+input.ln{text-decoration:line-through;color:var(--soft)}
+label.ck{padding:6px 0;font-weight:600}
+.dot{width:22px;height:22px;border-radius:50%;border:1.5px solid #f2a7bf;background:#fff;padding:0;flex:none}
+.dot[data-v="1"]{background:var(--rose);border-color:var(--rose)}
+.pk{border:1.5px solid #f2a7bf;background:#fff;border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;color:var(--ink)}
+.pk.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.lab{font-size:14px;font-weight:800;color:var(--soft);margin:8px 0 2px}
+.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:50%;background:var(--blush);text-decoration:none;font-weight:800;font-size:20px}
+.nav a.dis{opacity:.3;pointer-events:none}
+.nav .t{flex:1}
+.badge{display:inline-block;background:var(--gold);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;margin:2px 4px 2px 0}
+.free{height:340px;border-radius:14px;border:1.5px dashed var(--line);background:repeating-linear-gradient(#fff 0 31px,#f6e4ea 31px 32px)}
+.free.tall{height:1150px}
+.free[data-bg=p]{background:radial-gradient(circle,#efc6d4 1.3px,transparent 1.6px) 0 0/24px 24px #fff}
+.free[data-bg=u]{background:#fff}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-weight:700;color:var(--rose)}
+</style>
+<main><div class="sheet" id="sheet"><div id="paper"></div><canvas id="ink"></canvas></div></main>
+
+<style>
+.cover{display:grid;grid-template-columns:1fr minmax(0,1.05fr);align-items:center;gap:10px;margin:-6px 0 6px}
+.cover .kick{margin:0;font-weight:800;color:var(--soft);font-size:18px}
+.cover h1{font-size:clamp(84px,16vw,132px);color:var(--rose);margin:0}
+.cover .name{font-family:"Dancing Script",cursive;font-size:40px;color:#a77bd6;border-bottom:2px dashed var(--line);max-width:300px}
+.cover .lead{color:var(--soft);font-weight:700}
+.cover svg{width:100%;height:auto;max-height:380px}
+.vision{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.vision .card{margin:0}
+.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.index a{display:block;text-decoration:none;background:var(--cc,var(--blush));border-radius:16px;padding:14px 16px;min-height:96px}
+.index b{display:block;font-size:18px}.index span{font-size:14px;color:#7b5568}
+.help p{margin:6px 0}
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bk button,.bk label{border:0;background:var(--rose);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px}
+.bk label input{display:none}
+#bkmsg{color:var(--rose);font-weight:700;min-height:1.5em}
+@media(max-width:600px){.cover{grid-template-columns:1fr}.cover svg{max-height:260px}}
+</style>
+
+<style>
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.mini{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px}
+.mini .mh{display:block;font-family:"Dancing Script",cursive;font-size:26px;color:var(--rose);text-decoration:none;text-transform:capitalize;margin-bottom:4px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:13px}
+.mg b{color:var(--soft);font-weight:800}
+.mg a{text-decoration:none;border-radius:8px;padding:3px 0;font-weight:600}
+.mg a.we{color:#b07a96}.mg a.fer{background:var(--gold)}.mg a.fete{background:var(--lilac)}.mg a.td{outline:2px solid var(--rose)}
+.evl{list-style:none;padding:0;margin:0}.evl li{display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.evl span{flex:none;width:78px;font-weight:800;color:var(--rose);white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:16px 0}
+.cal>b{text-align:center;font-size:14px;color:var(--soft);font-weight:800}
+.cell{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px;min-height:104px;display:flex;flex-direction:column}
+.cell.we{background:#fff6f9}.cell.fer{background:#fff7e3}
+.cell a{font-weight:800;text-decoration:none;color:var(--rose)}
+.cell small{font-size:12px;line-height:1.2;color:#9a6b2e}
+.cell textarea{flex:1;border:0;background:transparent;font-size:13px;line-height:1.35;padding:2px;min-height:58px}
+.trk{display:grid;grid-template-columns:130px repeat(var(--n),minmax(18px,1fr));gap:3px;align-items:center;min-width:600px}
+.trk>span{text-align:center;font-size:12px;color:var(--soft);font-weight:700}
+.trk .dot{width:18px;height:18px;justify-self:center}
+.trk input.ln{font-size:14px;padding:4px 2px}
+.scroll{overflow-x:auto}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:16px 0}
+.wday{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.wday a{font-weight:800;text-decoration:none;color:var(--rose);text-transform:capitalize}
+.menu{display:grid;grid-template-columns:62px 1fr 1fr;gap:4px 8px;align-items:center}
+.menu b{font-size:14px;color:var(--soft)}
+.hrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:22px}
+.hr{display:flex;align-items:center;gap:8px}.hr span{flex:none;width:44px;font-weight:800;color:var(--rose);white-space:nowrap}
+.aff{background:linear-gradient(120deg,var(--blush),var(--lilac));border-radius:18px;padding:16px 18px;margin:14px 0}
+.aff p{font-family:"Dancing Script",cursive;font-size:30px;line-height:1.15;margin:0 0 6px;color:#7d3557}
+.aff input.ln{border-bottom-color:#fff}
+.water{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.water .dot{border-radius:6px 6px 10px 10px;width:24px;height:30px;border-color:#9cc9ea}
+.water .dot[data-v="1"]{background:#9cc9ea;border-color:#7fb3da}
+.rdv{display:grid;grid-template-columns:110px 1fr 1fr;gap:0 10px}
+.d30{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:10px;justify-items:center}
+.d30 div{text-align:center;font-size:13px;color:var(--soft);font-weight:700}
+.d30 .dot{width:30px;height:30px;display:block;margin:0 auto 2px}
+.goal input.big{font-size:20px}
+.px{display:grid;grid-template-columns:28px repeat(12,minmax(0,1fr));gap:3px;max-width:520px;margin:10px auto}
+.px span,.px b{font-size:12px;text-align:center;color:var(--soft);font-weight:800}
+.px .dot{width:100%;height:auto;aspect-ratio:1;border-radius:5px;border-width:1px}
+.px i{display:block}
+.px .dot[data-v="1"]{background:#b9c7e6;border-color:#b9c7e6}.px .dot[data-v="2"]{background:#cdb8ea;border-color:#cdb8ea}
+.px .dot[data-v="3"]{background:#ffe08a;border-color:#ffe08a}.px .dot[data-v="4"]{background:#ffc2d1;border-color:#ffc2d1}
+.px .dot[data-v="5"]{background:#ff8fb1;border-color:#ff8fb1}
+.leg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:14px;font-weight:700}
+.leg i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-inline-end:4px}
+.books{display:flex;flex-wrap:wrap;gap:6px}
+.bk1{border:1.5px solid #f2c27a;background:#fff;border-radius:999px;padding:6px 12px;min-height:38px;font-weight:700;font-size:14px;color:var(--ink)}
+.bk1[data-v="1"]{background:#f6c96b;border-color:#e8a33d}
+.mini3{display:grid;grid-template-columns:110px 70px 1fr 1fr;gap:2px 10px;align-items:center}
+.mini3 b{font-size:13px;color:var(--soft)}.mini3 .dot{justify-self:center}
+.ntabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ntabs a{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px;background:var(--blush);text-decoration:none;font-weight:800}
+.ntabs a.on{background:var(--rose);color:#fff}
+</style>
+
+<style>
+#tb{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(96vw,820px);background:light-dark(#fff,#3a2232);color:var(--hd);border-radius:22px;box-shadow:0 12px 30px -10px rgba(120,40,80,.45);padding:8px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px}
+.seg button,.tl{border:0;background:transparent;border-radius:999px;padding:8px 14px;min-height:42px;font-weight:800}
+.seg button.on{background:var(--rose);color:#fff}
+.tl{background:var(--bg)}.tl.on{background:var(--rose);color:#fff}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid transparent;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.sw.on{border-color:light-dark(#fff,#3a2232);box-shadow:0 0 0 3px var(--rose)}
+.sz{width:42px;height:42px;border-radius:50%;border:0;background:var(--bg);display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:currentColor}
+.sz.on{background:var(--blush);color:#4a2c3d}
+.sp{flex:1}
+.stk{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.stk button{font-size:24px;width:44px;height:44px;border:0;border-radius:12px;background:transparent}
+.stk button.on{background:var(--blush)}
+#tb .hint{font-size:13px;color:light-dark(#9b7389,#d9b3c6);padding:0 8px}
+[hidden]{display:none!important}
+</style>
+<div id="tb">
+  <div class="row">
+    <div class="seg"><button data-mode="text" class="on">Texte</button><button data-mode="ink">Encre ✎</button></div>
+    <span class="hint" id="hint">Mode texte : écris dans les cases au Pencil (Griffonner) ou au clavier.</span>
+    <span class="sp"></span>
+    <button class="tl" id="undo" hidden>Annuler</button>
+  </div>
+  <div class="row" id="tools" hidden>
+    <button class="tl on" data-tool="pen">Stylo</button><button class="tl" data-tool="hl">Surligneur</button><button class="tl" data-tool="era">Gomme</button><button class="tl" data-tool="stk">Stickers</button>
+    <span id="sws" class="row"></span>
+    <span class="row"><button class="sz" data-sz="1.6" aria-label="Fin"><i style="width:5px;height:5px"></i></button><button class="sz on" data-sz="3" aria-label="Moyen"><i style="width:9px;height:9px"></i></button><button class="sz" data-sz="5.5" aria-label="Épais"><i style="width:14px;height:14px"></i></button></span>
+    <span class="sp"></span>
+    <button class="tl" id="finger">Doigt : non</button><button class="tl" id="clr">Effacer la page</button>
+  </div>
+  <div class="stk" id="stk" hidden></div>
+</div>
+
+<script>
+{
+const Y=2027,LS='agenda2027-v1';
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const parseK=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const dim=m=>new Date(Y,m+1,0).getDate();
+const dow=d=>(d.getDay()+6)%7;
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const short=d=>d.getDate()+' '+MOIS[d.getMonth()].slice(0,4).replace(/\.$/,'')+(MOIS[d.getMonth()].length>4?'.':'');
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const E=easter(Y),FER={},FETE={};
+[new Date(Y,0,1),addD(E,1),new Date(Y,4,1),new Date(Y,4,8),addD(E,39),addD(E,50),new Date(Y,6,14),new Date(Y,7,15),new Date(Y,10,1),new Date(Y,10,11),new Date(Y,11,25)].forEach(d=>FER[dkey(d)]='Jour férié');
+[[new Date(Y,2,20),'Printemps'],[new Date(Y,2,22),'Commémoration de la mort de Jésus'],[new Date(Y,5,21),'Été'],[new Date(Y,8,23),'Automne'],[new Date(Y,11,22),'Hiver']].forEach(([d,n])=>FETE[dkey(d)]=n);
+const W0=new Date(2026,11,28),wStart=n=>addD(W0,7*n),wOf=d=>Math.max(0,Math.min(52,Math.floor(diff(W0,d)/7))),wNum=n=>n===0?53:n;
+const now=new Date(),inY=now.getFullYear()===Y,TODAY=dkey(now);
+let ctx=inY?new Date(Y,now.getMonth(),now.getDate()):new Date(Y,0,1);
+
+const AFF=["Je mérite la douceur que je donne aux autres.","Chaque petit pas compte, et j'avance.","Je suis une maman suffisante, aimante et présente.","Aujourd'hui, je choisis la paix plutôt que la perfection.","Je rayonne de l'intérieur.","J'ai le droit de prendre du temps pour moi.","Ma valeur ne dépend pas de ma to-do list.","Je suis fière de la femme que je deviens.","Je respire, je ralentis, je savoure.","Je crois en mes rêves et je leur fais de la place.","Mon corps mérite amour et respect.","Je suis exactement là où je dois être.","Je transforme mes doutes en élan.","La gratitude ouvre la porte à la joie.","Je fais de mon mieux, et c'est beau.","Je m'entoure de ce qui m'élève.","Mon cœur est un jardin : j'y sème du beau.","J'ose briller sans m'excuser.","Je confie ce que je ne contrôle pas.","Je suis forte, même les jours fragiles.","Mes rêves sont légitimes.","Je choisis de voir la lumière aujourd'hui.","Je suis douce avec moi-même.","Ma famille est ma force, je suis la mienne aussi.","Je prends soin de moi pour mieux prendre soin des autres.","Je célèbre mes petites victoires.","Le bonheur se cache dans les détails : je le vois.","Je mérite de me sentir belle, chaque jour.","Je laisse partir ce qui m'alourdit.","Je suis reconnaissante pour cette journée.","Je suis l'héroïne de mon histoire.",
+"Jéhovah est tout près de ceux qui ont le cœur brisé. (Psaume 34:18)","Je remets mon fardeau à Jéhovah : il prend soin de moi. (Psaume 55:22)","Je ne m'inquiète pas pour demain, chaque jour suffit. (Matthieu 6:34)","La joie de Jéhovah est ma forteresse. (Néhémie 8:10)","Jéhovah donne de la force à celle qui est fatiguée. (Isaïe 40:29)","Je cherche d'abord le Royaume, le reste suivra. (Matthieu 6:33)","J'ai la force pour tout grâce à celui qui me fortifie. (Philippiens 4:13)","Je m'approche de Dieu, et il s'approche de moi. (Jacques 4:8)","Je confie tout à Jéhovah par la prière, et sa paix garde mon cœur. (Philippiens 4:6, 7)","Jéhovah voit mes efforts et ne les oublie pas. (Hébreux 6:10)"];
+
+/* ---------- état ---------- */
+let S={};try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
+const pg=k=>S[k]||(S[k]={f:{},ink:[],ts:0});
+let key='accueil',route={v:'accueil'},lt=0;
+function saveLocal(){clearTimeout(lt);lt=setTimeout(saveLocalNow,500)}
+function saveLocalNow(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function touch(k){pg(k).ts=Date.now();saveLocal();queue(k)}
+
+/* ---------- aides de mise en page ---------- */
+const I=(k,ph='',c='')=>`<input class="ln ${c}" data-k="${k}" placeholder="${ph}" autocomplete="off">`;
+const T=(k,ph='',r=3)=>`<textarea data-k="${k}" rows="${r}" placeholder="${ph}"></textarea>`;
+const L=(p,n,ph='')=>Array.from({length:n},(_,i)=>I(p+i,i?'':ph)).join('');
+const CL=(p,n,phs=[])=>Array.from({length:n},(_,i)=>`<div class="ck"><input type="checkbox" data-k="${p}${i}c" aria-label="Fait">${I(p+i,phs[i]||'')}</div>`).join('');
+const FX=(k,lab)=>`<label class="ck"><input type="checkbox" data-k="${k}">${lab}</label>`;
+const D=(k,max=1,c='',lab='')=>`<button class="dot ${c}" data-c="${k}" data-max="${max}" aria-label="${lab}"></button>`;
+const P=(g,o)=>`<div class="picks">${o.map(([v,l])=>`<button class="pk" data-p="${g}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const card=(t,b,c='')=>`<section class="card ${c}"><h3>${t}</h3>${b}</section>`;
+const g2=(...a)=>`<div class="grid2">${a.join('')}</div>`;
+const navb=(prev,next,mid)=>`<div class="nav"><a href="#${prev||''}" class="${prev?'':'dis'}" aria-label="Précédent">‹</a><div class="t">${mid}</div><a href="#${next||''}" class="${next?'':'dis'}" aria-label="Suivant">›</a></div>`;
+const MOODS=[[1,'Difficile'],[2,'Bof'],[3,'Ça va'],[4,'Bien'],[5,'Rayonnante']];
+
+/* ---------- vues ---------- */
+const V={};
+V.accueil=()=>`
+<div class="cover"><div><p class="kick">Mon année</p><h1 class="script">2027</h1>
+<input class="name" data-k="nom" placeholder="Ton prénom" aria-label="Prénom"><p class="lead">Agenda, journal & carnet de motivation</p></div>
+<svg viewBox="0 0 400 380" role="img" aria-label="Bouquet de tulipes">
+<defs><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd6e3"/><stop offset="1" stop-color="#ffd6e3" stop-opacity="0"/></radialGradient>
+<linearGradient id="tp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff9fbe"/><stop offset="1" stop-color="#e86a92"/></linearGradient>
+<linearGradient id="tl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e6d7f7"/><stop offset="1" stop-color="#b89be0"/></linearGradient>
+<linearGradient id="tc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe3d1"/><stop offset="1" stop-color="#ffb894"/></linearGradient>
+<g id="tu"><path d="M-26 0C-30-34-14-52 0-58 14-52 30-34 26 0 18 14-18 14-26 0Z"/><path d="M-26 0C-22-30-10-40 0-42 10-40 22-30 26 0" fill="#fff" opacity=".25"/><path d="M0-58C-6-40-6-14 0 8" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/></g>
+<g id="sp"><path d="M0-10L2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z" fill="#f6c96b"/></g></defs>
+<circle cx="200" cy="170" r="170" fill="url(#gl)"/>
+<g stroke="#8cc7a6" stroke-width="6" stroke-linecap="round" fill="none"><path d="M200 330C196 250 160 190 128 150"/><path d="M200 330C202 240 200 170 200 112"/><path d="M200 330C206 250 240 190 272 150"/><path d="M200 330C190 270 120 240 92 222"/><path d="M200 330C214 270 284 240 310 222"/></g>
+<g fill="#a9dcbf"><path d="M196 300C160 280 140 240 150 200 172 236 190 260 196 300Z"/><path d="M206 300C242 280 262 240 252 200 230 236 212 260 206 300Z"/></g>
+<use href="#tu" x="128" y="150" fill="url(#tl)" transform="rotate(-18 128 150)"/><use href="#tu" x="272" y="150" fill="url(#tc)" transform="rotate(18 272 150)"/>
+<use href="#tu" x="92" y="222" fill="url(#tc)" transform="rotate(-34 92 222)"/><use href="#tu" x="310" y="222" fill="url(#tl)" transform="rotate(34 310 222)"/>
+<use href="#tu" x="200" y="112" fill="url(#tp)" transform="scale(1.12) translate(-21 -12)"/>
+<path d="M168 300L232 300 244 352 156 352Z" fill="#fbd3df"/><path d="M168 300L232 300 236 316 164 316Z" fill="#f7b6c9"/>
+<path d="M200 318C178 300 160 306 166 318 172 330 190 326 200 318 210 326 228 330 234 318 240 306 222 300 200 318Z" fill="#e86a92"/><path d="M196 320L180 360M204 320L222 360" stroke="#e86a92" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="318" r="8" fill="#d14f7a"/>
+<use href="#sp" x="70" y="96"/><use href="#sp" x="336" y="80" transform="scale(1.2) translate(-56 -13)"/><use href="#sp" x="350" y="300"/><use href="#sp" x="54" y="300" transform="scale(.8) translate(13 75)"/>
+</svg></div>
+${g2(card("Mon mot de l'année",I('mot','Douceur, confiance…','big')),card('Ma devise 2027',I('devise',"Une phrase qui me porte toute l'année")))}
+${card('Ce que je veux ressentir cette année',T('ressentir','Sereine, fière de moi, entourée, rayonnante…',3),'c-lilac')}
+<h2 class="script">Ma vision 2027</h2>
+<div class="vision">${[['Moi, rien que moi','Mes envies, mes projets perso…','c-lilac'],['Vie de maman','Le genre de maman que je veux être…','c-peach'],['Couple & famille','Nos moments, nos projets…',''],['Glow up','Santé, beauté, confiance…',''],['Ma relation avec Jéhovah','Mes objectifs spirituels…','c-lilac'],['Projets & finances','Ce que je veux construire…','c-gold']].map(([t,ph,c],i)=>card(t,T('v'+i,ph,4),c)).join('')}</div>
+<h2 class="script">Mon carnet</h2>
+<nav class="index">${[['annee','Année','Calendrier 2027, fériés et fêtes','c-gold'],['mois-'+(ctx.getMonth()+1),'Mois','Intentions, calendrier, habitudes',''],['semaine-'+wOf(ctx),'Semaine','Priorités, menus, courses','c-lilac'],['jour-'+dkey(ctx),'Jour','Affirmation, planning, gratitude','c-peach'],['maman','Vie de maman','Routines, rendez-vous, moments précieux','c-peach'],['glow','Glow up','Skincare, objectifs, défi 30 jours',''],['motivation','Motivation','Objectifs et bilans trimestriels','c-gold'],['spiritualite','Vie spirituelle','Bible, réunions, ministère, objectifs','c-lilac'],['bonheur','Happiness','Année en pixels, bucket list','c-mint'],['notes-1','Notes','12 pages libres pour dessiner','c-mint']].map(([h,t,s,c])=>`<a href="#${h}" class="${c}"><b>${t}</b><span>${s}</span></a>`).join('')}</nav>
+${card("Comment l'utiliser sur l'iPad",`<div class="help"><p><b>Mode Texte :</b> écris directement dans les cases avec le Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner). Le clavier marche aussi.</p><p><b>Mode Encre :</b> le Pencil dessine librement par-dessus la page (stylo, surligneur, gomme, stickers). Tes doigts continuent de faire défiler la page.</p><p>Tout s'enregistre tout seul. Astuce : dans Safari, Partager › « Sur l'écran d'accueil » pour l'ouvrir comme une appli.</p></div>`,'c-mint')}
+${card('Sauvegarde',`<p style="margin:4px 0">Garde une copie de temps en temps (dans Notes ou par message à toi-même).</p><div class="bk"><button id="bkc">Copier ma sauvegarde</button><button id="bkr">Restaurer depuis le texte collé</button><label>Restaurer un fichier<input type="file" id="bkf" accept=".json,.txt,application/json,text/plain"></label></div><textarea id="bkt" rows="2" placeholder="Colle ici une sauvegarde pour la restaurer" style="background:#fff"></textarea><div id="bkmsg"></div>`,'c-gold')}`;
+
+const mini=m=>{const f=new Date(Y,m,1);let h=`<div class="mini"><a class="mh" href="#mois-${m+1}">${MOIS[m]}</a><div class="mg">${'LMMJVSD'.split('').map(j=>`<b>${j}</b>`).join('')}`+'<span></span>'.repeat(dow(f));
+for(let d=1;d<=dim(m);d++){const dt=new Date(Y,m,d),k=dkey(dt);h+=`<a href="#jour-${k}" class="${dow(dt)>4?'we':''} ${FER[k]?'fer':''} ${FETE[k]?'fete':''} ${k===TODAY?'td':''}">${d}</a>`}return h+'</div></div>'};
+V.annee=()=>{const ev=Object.entries({...FETE,...FER}).sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>`<li><span>${short(parseK(k))}</span>${n}${FER[k]?' <b style="color:#b9822f">· férié</b>':''}</li>`).join('');
+return `<h1 class="ttl script">Mon année 2027</h1><p class="sub">Touche un mois ou un jour pour l'ouvrir. En jaune les jours fériés, en lilas la Commémoration et les saisons.</p><div class="years">${MOIS.map((_,i)=>mini(i)).join('')}</div>
+${g2(card('Jours fériés & dates clés',`<ul class="evl">${ev.replace(/ <b style="color:#b9822f">· férié<\/b>/g,'')}</ul>`,'c-gold'),card('Assemblées & événements',`<div class="lab">Assemblée de circonscription</div>${L('ac',2,'Date et lieu')}<div class="lab">Assemblée régionale</div>${I('ar','Dates et lieu')}<div class="lab">Visite du responsable de circonscription</div>${L('rc',2,'Semaine du…')}<div class="lab">Autres dates à retenir</div>${L('dates',4,'Mariage, baptême, campagne…')}`,'c-lilac'))}`};
+
+V.mois=m=>{const mi=m-1,f=new Date(Y,mi,1),n=dim(mi);let cells='<span></span>'.repeat(dow(f));
+for(let d=1;d<=n;d++){const dt=new Date(Y,mi,d),k=dkey(dt),fe=FER[k]||FETE[k];cells+=`<div class="cell ${dow(dt)>4?'we':''} ${FER[k]?'fer':''}"><a href="#jour-${k}">${d}</a>${fe?`<small>${fe}</small>`:''}<textarea data-k="d${d}" aria-label="${d} ${MOIS[mi]}"></textarea></div>`}
+const hab=['Texte du jour','Lecture de la Bible',"Boire 1,5 L d'eau",'Bouger 20 min','Skincare','Coucher avant 23 h','Temps pour moi'];
+let tr=`<div class="trk" style="--n:${n}"><span></span>${Array.from({length:n},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
+hab.forEach((h,r)=>{tr+=`<div class="trk" style="--n:${n}">${I('h'+r,h)}${Array.from({length:n},(_,i)=>D('h'+r+'-'+(i+1),1,'',h+' '+(i+1))).join('')}</div>`});
+return navb(m>1?'mois-'+(m-1):'',m<12?'mois-'+(m+1):'',`<h1 class="ttl script">${cap(MOIS[mi])} 2027</h1>`)+
+g2(card('Mon intention du mois',T('int','Ce mois-ci, je veux…',2)),card('Mon focus glow up',T('glow','Une habitude, un soin, un défi…',2)))+
+card('Mes objectifs du mois',CL('obj',5,['Objectif perso','Objectif maman / famille','Objectif glow up','Objectif spirituel','Objectif maison / finances']),'c-lilac')+
+`<div class="cal">${JOURS.map(j=>`<b>${cap(j.slice(0,3))}</b>`).join('')}${cells}</div>`+
+card('Mes habitudes du mois',`<div class="scroll">${tr}</div>`,'c-mint')+
+g2(card('Rendez-vous & à faire',CL('todo',6),'c-peach'),card("Ce dont je suis fière ce mois-ci",T('fiere','',5),'c-gold'))+
+card('Ce que je garde, ce que je change le mois prochain',T('bilan','',3),'c-lilac')};
+
+V.semaine=n=>{const s=wStart(n),e=addD(s,6);
+const days=Array.from({length:7},(_,i)=>{const d=addD(s,i),k=dkey(d),fe=FER[k]||FETE[k],ok=d.getFullYear()===Y;return `<div class="wday"><a ${ok?`href="#jour-${k}"`:''}>${JOURS[i]} ${d.getDate()} ${MOIS[d.getMonth()]}</a>${fe?` <span class="badge">${fe}</span>`:''}${T('j'+i,'',4)}</div>`}).join('');
+const hab=['Texte du jour','Lecture de la Bible',"Eau (1,5 L)",'Bouger','Skincare','Coucher tôt','Temps pour moi'];
+let tr=`<div class="trk" style="--n:7;min-width:0"><span></span>${'LMMJVSD'.split('').map(j=>`<span>${j}</span>`).join('')}</div>`;
+hab.forEach((h,r)=>{tr+=`<div class="trk" style="--n:7;min-width:0">${I('h'+r,h)}${Array.from({length:7},(_,i)=>D('h'+r+'-'+i,1,'',h)).join('')}</div>`});
+const menu=`<div class="menu"><span></span><b>Midi</b><b>Soir</b>${JOURS.map((j,i)=>`<b>${cap(j.slice(0,3))}.</b>${I('mm'+i)}${I('ms'+i)}`).join('')}</div>`;
+return navb(n>0?'semaine-'+(n-1):'',n<52?'semaine-'+(n+1):'',`<h1 class="ttl script">Semaine ${wNum(n)}</h1><p class="sub" style="margin:0">du ${short(s)} au ${short(e)}</p>`)+
+g2(card('Mon intention de la semaine',T('int','Cette semaine, je veux me sentir…',3)),card('Mes 3 priorités',CL('pri',3,['La plus importante','','']),'c-lilac'))+
+`<div class="wk">${days}<div class="wday"><a>Notes</a>${T('notes','',4)}</div></div>`+
+g2(card('Ma semaine spirituelle',FX('reu1','Réunion de semaine')+FX('reu2','Réunion du week-end')+FX('prep','Préparation des réunions')+FX('culte','Culte familial')+FX('etude','Étude individuelle')+FX('min','Ministère')+I('partie','Ma partie à la réunion : …'),'c-lilac'),card('Mes habitudes',tr,'c-mint'))+
+card('Gratitude de la semaine',L('grat',3,'Merci Jéhovah pour…'),'c-gold')+
+g2(card('Menus de la semaine',menu,'c-peach'),card('Liste de courses',CL('crs',10)))};
+
+V.jour=k=>{const d=parseK(k),i=dow(d),fe=[FER[k],FETE[k]].filter(Boolean),doy=diff(new Date(Y,0,1),d);
+const prev=doy>0?'jour-'+dkey(addD(d,-1)):'',next=dkey(addD(d,1)).startsWith(''+Y)?'jour-'+dkey(addD(d,1)):'';
+const hrs=Array.from({length:17},(_,j)=>`<div class="hr"><span>${j+6} h</span>${I('hr'+(j+6))}</div>`).join('');
+return navb(prev,next,`<h1 class="ttl script">${cap(JOURS[i])} ${d.getDate()} ${MOIS[d.getMonth()]}</h1>`)+
+`<div class="links"><a href="#semaine-${wOf(d)}">Semaine ${wNum(wOf(d))}</a><a href="#mois-${d.getMonth()+1}">${cap(MOIS[d.getMonth()])}</a>${fe.map(x=>`<span class="badge">${x}</span>`).join('')}</div>
+<div class="aff"><p>« ${AFF[doy%AFF.length]} »</p>${I('aff',"Mon affirmation à moi aujourd'hui…")}</div>`+
+g2(card('Comment je me sens',`<div class="lab">Humeur</div>${P('mood',MOODS)}<div class="lab">Énergie</div>${P('nrj',[[1,'Basse'],[2,'Moyenne'],[3,'Au top']])}`),card('Mes 3 priorités',CL('pri',3,['La chose qui compte vraiment','','']),'c-lilac'))+
+card('Mon planning',`<div class="hrs">${hrs}</div>`,'c-gold')+
+g2(card('Vie de maman',CL('mam',3,['Moment câlin / jeu avec mon enfant','Rendez-vous, école, nounou…','À préparer pour demain'])+I('mamnote','Un mot ou un moment à garder'),'c-peach'),
+card('Glow up & self-care',`<div class="lab">Mes verres d'eau</div><div class="water">${Array.from({length:8},(_,j)=>D('eau'+j,1,'','Verre '+(j+1))).join('')}</div>${FX('skm','Skincare du matin')}${FX('sks','Skincare du soir')}${FX('mvt','Bouger 20 min')}${FX('moi','10 min rien que pour moi')}`))+
+g2(card('Vie spirituelle',FX('txt','Texte du jour')+FX('bib','Lecture de la Bible')+FX('pri','Prière')+FX('reu','Réunion / préparation')+FX('min','Ministère')+T('spi',"Un verset, une pensée qui m'a touchée…",2),'c-lilac'),card('Gratitude',L('gr',3,"Aujourd'hui, je suis reconnaissante pour…"),'c-gold'))+
+card('Le bonheur du jour',I('bonheur',"Le petit moment qui m'a fait sourire"),'c-mint')+
+card('Notes & dessins','<div class="free"></div>')};
+
+V.maman=()=>`<h1 class="ttl script">Vie de maman</h1><p class="sub">Pour alléger la tête et garder les jolis moments.</p>`+
+g2(card('Routine du matin',CL('rm',7,['Réveil & câlin','Petit-déjeuner','Habillage','Dents','Sac & doudou','Départ','']),'c-peach'),card('Routine du soir',CL('rs',7,['Bain','Dîner','Pyjama','Dents','Histoire','Câlin & dodo','']),'c-lilac'))+
+card('Rendez-vous & santé',`<div class="rdv">${Array.from({length:8},(_,i)=>I('rd'+i,i?'':'Date')+I('ro'+i,i?'':'Pédiatre, vaccin, école…')+I('rn'+i,i?'':'Notes')).join('')}</div>`)+
+card('Aider mon enfant à aimer Jéhovah',CL('enf',7,['Culte familial','Histoire biblique du soir','Prier avec lui','Vidéo « Deviens l\'ami de Jéhovah »',"L'emmener en prédication",'Préparer son commentaire','']),'c-lilac')+
+g2(card("Idées d'activités",CL('act',8,['Pâte à modeler','Parc & toboggan','Atelier cuisine','Dessin d\'une histoire biblique','Peinture','Cabane dans le salon','Piscine','']),'c-mint'),card("Moments précieux & mots d'enfant",L('mots',8,"Ce qu'il a dit, fait, appris…"),'c-gold'))+
+g2(card('Ma charge mentale à déposer',T('charge','Tout ce qui tourne dans ma tête…',7),'c-lilac'),card('Temps pour moi, sans culpabilité',CL('moi',7,['Un bain','Un café seule','Une sortie entre copines','Une sieste','Un livre','Une séance sport','']),''))+
+g2(card('À acheter pour la maison & les enfants',CL('ach',8),'c-peach'),card('Mes réussites de maman',L('fiere',8,'Je suis fière de…'),'c-gold'));
+
+V.glow=()=>`<h1 class="ttl script">Glow up 2027</h1><p class="sub">Prendre soin de soi, à l'intérieur comme à l'extérieur.</p>`+
+card('Ma vision glow up',T('vision',"À la fin de l'année, je me vois…",4),'c-lilac')+
+`<div class="grid4">${[['Corps & santé','Sommeil, sport, alimentation…',''],['Style & beauté','Garde-robe, cheveux, maquillage…','c-peach'],['Mental & confiance','Ce que je veux croire de moi…','c-lilac'],['Finances & organisation','Épargne, maison, rangement…','c-gold']].map(([t,ph,c],i)=>card(t,L('g'+i,4,ph),c)).join('')}</div>`+
+g2(card('Skincare du matin',CL('skm',5,['Nettoyant doux','Sérum','Crème hydratante','Contour des yeux','SPF']),'c-peach'),card('Skincare du soir',CL('sks',5,['Démaquillage','Nettoyant','Soin / sérum','Crème de nuit','Baume à lèvres']),'c-lilac'))+
+card('Défi 30 jours',I('defi',"Mon défi : 8 verres d'eau par jour, 10 000 pas…",'big')+`<div class="d30">${Array.from({length:30},(_,i)=>`<div>${D('d'+i,1,'','Jour '+(i+1))}${i+1}</div>`).join('')}</div>`,'c-mint')+
+g2(card('Routine cheveux & ongles',L('chev',5,'Masque le dimanche, manucure…'),''),card('Wishlist beauté & mode',CL('wish',8),'c-gold'))+
+card('Rendez-vous beauté & bien-être',L('rdv',5,'Coiffeur, esthéticienne, massage…'),'c-peach');
+
+V.motivation=()=>`<h1 class="ttl script">Motivation</h1><p class="sub">Mes grands objectifs, découpés en petits pas.</p>`+
+`<div class="grid2">${[1,2,3,4].map((n,i)=>card('Objectif n°'+n,`<div class="goal">${I('o'+i+'t','Mon objectif','big')}</div>${T('o'+i+'w',"Pourquoi c'est important pour moi",2)}<div class="lab">Mes étapes</div>${CL('o'+i+'e',3,['Étape 1','Étape 2','Étape 3'])}${I('o'+i+'d','Pour quand ?')}`,['','c-lilac','c-peach','c-gold'][i])).join('')}</div>`+
+card('Mes affirmations',`<ul>${AFF.slice(-8).map(a=>`<li>${a}</li>`).join('')}</ul>${L('aff',3,'Mes affirmations à moi…')}`,'c-lilac')+
+card('Citations qui me boostent',L('cit',6))+
+`<h2 class="script">Mes bilans</h2><div class="grid2">${['Janvier → mars','Avril → juin','Juillet → septembre','Octobre → décembre'].map((t,i)=>card(t,T('b'+i,'Ce qui a marché, ce que je change…',4),['c-mint','c-peach','c-gold','c-lilac'][i])).join('')}</div>`+
+card('Quand je perds ma motivation, je me rappelle que…',T('rappel','',4),'c-gold');
+
+const LIVRES=['Genèse','Exode','Lévitique','Nombres','Deutéronome','Josué','Juges','Ruth','1 Samuel','2 Samuel','1 Rois','2 Rois','1 Chroniques','2 Chroniques','Esdras','Néhémie','Esther','Job','Psaumes','Proverbes','Ecclésiaste','Chant de Salomon','Isaïe','Jérémie','Lamentations','Ézéchiel','Daniel','Osée','Joël','Amos','Abdias','Jonas','Michée','Nahum','Habacuc','Sophonie','Aggée','Zacharie','Malachie','Matthieu','Marc','Luc','Jean','Actes','Romains','1 Corinthiens','2 Corinthiens','Galates','Éphésiens','Philippiens','Colossiens','1 Thessaloniciens','2 Thessaloniciens','1 Timothée','2 Timothée','Tite','Philémon','Hébreux','Jacques','1 Pierre','2 Pierre','1 Jean','2 Jean','3 Jean','Jude','Révélation'];
+V.spiritualite=()=>`<h1 class="ttl script">Ma vie spirituelle</h1><p class="sub">Pour me rapprocher de Jéhovah, jour après jour.</p>`+
+card('Mes objectifs spirituels 2027',CL('obj',7,['Lire toute la Bible','Être pionnière auxiliaire un mois','Améliorer mon étude individuelle','Commenter à chaque réunion','Commencer un cours biblique','Mieux préparer le culte familial','']),'c-lilac')+
+card('Ma lecture de la Bible',`<p style="margin:0 0 8px">Touche un livre quand tu l'as fini.</p><div class="books">${LIVRES.map((b,i)=>`<button class="bk1" data-c="lv${i}" data-max="1">${b}</button>`).join('')}</div>`,'c-gold')+
+card('Mon ministère, mois par mois',`<div class="mini3"><b></b><b>Participé</b><b>Heures (si pionnière)</b><b>Cours bibliques</b>${MOIS.map((m,i)=>`<span>${cap(m)}</span>${D('mp'+i,1,'','Participé en '+m)}${I('mh'+i)}${I('mc'+i)}`).join('')}</div>`,'c-mint')+
+g2(card('Commémoration · lundi 22 mars',CL('com',6,['Lecture biblique spéciale','Inviter ma famille','Inviter mes voisins & collègues','Participer à la campagne','Préparer ma tenue','']),'c-peach'),card('Je remets à Jéhovah…',T('lache','Mes soucis, ce que je ne contrôle pas…',7),'c-lilac'))+
+card('Mes versets préférés',L('vers',8,'Référence — ce que ce verset m\'apprend'),'c-gold')+
+card('Cours bibliques & nouvelles visites',`<div class="rdv">${Array.from({length:6},(_,i)=>I('cp'+i,i?'':'Prénom')+I('cl'+i,i?'':'Leçon / sujet')+I('cr'+i,i?'':'Prochain rendez-vous')).join('')}</div>`)+
+g2(card('Mes sujets de prière',L('prieres',6,'Pour ma famille, mes frères et sœurs…'),'c-peach'),card("Ce que Jéhovah a fait pour moi cette année",L('bened',6,'Les bénédictions que je remarque…'),'c-mint'));
+
+V.bonheur=()=>{let px=`<div class="px"><span></span>${MOIS.map(m=>`<b>${m[0].toUpperCase()}</b>`).join('')}`;
+for(let d=1;d<=31;d++){px+=`<span>${d}</span>`;for(let m=0;m<12;m++)px+=d<=dim(m)?D('p'+m+'-'+d,5,'',d+' '+MOIS[m]):'<i></i>'}px+='</div>';
+const cols=['#b9c7e6','#cdb8ea','#ffe08a','#ffc2d1','#ff8fb1'];
+return `<h1 class="ttl script">Happiness</h1><p class="sub">Collectionner les jolies choses de l'année.</p>`+
+card('Mon année en pixels',`<p style="margin:0 0 6px">Chaque soir, touche la case du jour : chaque toucher change la couleur de l'humeur.</p><div class="leg">${MOODS.map(([v,l],i)=>`<span><i style="background:${cols[i]}"></i>${l}</span>`).join('')}</div>${px}`,'c-mint')+
+g2(card('Mes petits bonheurs',CL('pb',10,['Un café chaud au calme','Une balade au soleil','Rire avec mon enfant','Un repas avec les frères et sœurs','Des fleurs fraîches','']),'c-peach'),card('Bucket list 2027',CL('bl',12,['Voir la mer au lever du soleil','Un week-end en amoureux','Apprendre quelque chose de nouveau','']),'c-lilac'))+
+g2(card('Mes victoires',L('vic',8,'Petites ou grandes…'),'c-gold'),card('Moments à garder pour toujours',L('mom',8),''))+
+card('Ma happy playlist & mes films doudous',L('pl',5),'c-mint')};
+
+V.notes=n=>`<h1 class="ttl script">Notes libres</h1><div class="ntabs">${Array.from({length:12},(_,i)=>`<a href="#notes-${i+1}" class="${i+1===n?'on':''}">${i+1}</a>`).join('')}</div>`+
+I('titre','Titre de la page','big')+P('fond',[['l','Lignes'],['p','Points'],['u','Uni']])+`<div class="free tall"></div>`;
+
+/* ---------- routage ---------- */
+function parse(){const h=location.hash.slice(1);let m;
+if(m=/^mois-(\d+)$/.exec(h)){const v=+m[1];if(v>=1&&v<=12)return{v:'mois',a:v,k:h}}
+if(m=/^semaine-(\d+)$/.exec(h)){const v=+m[1];if(v<=52)return{v:'semaine',a:v,k:h}}
+if(m=/^jour-(2027\d{4})$/.exec(h)){const d=parseK(m[1]);if(d.getFullYear()===Y&&dkey(d)===m[1])return{v:'jour',a:m[1],k:h}}
+if(m=/^notes-(\d+)$/.exec(h)){const v=+m[1];if(v>=1&&v<=12)return{v:'notes',a:v,k:h}}
+if(['annee','maman','glow','motivation','spiritualite','bonheur'].includes(h))return{v:h,k:h};
+return{v:'accueil',k:'accueil'}}
+const TABS=[['accueil','Accueil','var(--blush)'],['annee','Année','var(--gold)'],['mois','Mois','var(--blush)'],['semaine','Semaine','var(--lilac)'],['jour','Jour','var(--peach)'],['maman','Maman','var(--peach)'],['glow','Glow up','var(--blush)'],['motivation','Motivation','var(--gold)'],['spiritualite','Vie spirituelle','var(--lilac)'],['bonheur','Happiness','var(--mint)'],['notes','Notes','var(--mint)']];
+const tabs=document.getElementById('tabs'),paper=document.getElementById('paper'),sheet=document.getElementById('sheet');
+function drawTabs(){const href={mois:'mois-'+(ctx.getMonth()+1),semaine:'semaine-'+wOf(ctx),jour:'jour-'+dkey(ctx),notes:'notes-1'};
+tabs.innerHTML=TABS.map(([v,l,c])=>`<a href="#${href[v]||v}" style="--tc:${c}" class="${route.v===v?'on':''}">${l}</a>`).join('');
+const on=tabs.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function render(){route=parse();key=route.k;if(route.v==='jour')ctx=parseK(route.a);if(route.v==='mois'&&ctx.getMonth()!==route.a-1)ctx=new Date(Y,route.a-1,1);
+if(route.v==='semaine'&&wOf(ctx)!==route.a){const s=wStart(route.a);ctx=s.getFullYear()<Y?new Date(Y,0,1):s}
+paper.innerHTML=V[route.v](route.a);fill();drawTabs();hist=[];updUndo();sizeInk();window.scrollTo(0,0)}
+function fill(){const f=pg(key).f;
+paper.querySelectorAll('[data-k]').forEach(el=>{const v=f[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v??(el.dataset.def||'')});
+paper.querySelectorAll('[data-c]').forEach(el=>el.dataset.v=f[el.dataset.c]||0);
+paper.querySelectorAll('[data-p]').forEach(el=>el.classList.toggle('on',String(f[el.dataset.p])===el.dataset.v));
+const fr=paper.querySelector('.free.tall');if(fr)fr.dataset.bg=f.fond||'l'}
+paper.addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;pg(key).f[k]=el.type==='checkbox'?el.checked:el.value;touch(key)});
+paper.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),p=e.target.closest('[data-p]'),f=pg(key).f;
+if(c){const v=((+c.dataset.v||0)+1)%(+c.dataset.max+1);c.dataset.v=v;f[c.dataset.c]=v||undefined;touch(key)}
+if(p){const g=p.dataset.p;f[g]=String(f[g])===p.dataset.v?undefined:p.dataset.v;touch(key);fill()}});
+addEventListener('hashchange',render);
+document.getElementById('today').onclick=()=>{location.hash='jour-'+(inY?TODAY:Y+'0101')};
+
+/* ---------- encre / Pencil ---------- */
+const ink=document.getElementById('ink'),cx=ink.getContext('2d'),U=2000;
+let mode='text',tool='pen',color='#4a2c3d',size=3,finger=false,cur=null,erasing=false,hist=[],sticker='💖',W=1,H=1,dpr=1;
+const COLS=['#4a2c3d','#e86a92','#a77bd6','#5bb5a2','#e8a33d','#5b8ed6'];
+const STK=['💖','🌸','✨','🦋','🌷','🎀','⭐','🌙','☕','📚','🍓','💅','📖','🙏','👶','🍼','👜','✈️','💪','💧','🌈','🕊️','🧁','💐','🏠','💰','🌻','☀️'];
+document.getElementById('sws').innerHTML=COLS.map(c=>`<button class="sw ${c===color?'on':''}" data-col="${c}" style="background:${c}" aria-label="Couleur"></button>`).join('');
+const stkEl=document.getElementById('stk');stkEl.innerHTML=STK.map(s=>`<button data-s="${s}" class="${s===sticker?'on':''}">${s}</button>`).join('');
+function sizeInk(){dpr=Math.min(devicePixelRatio||1,2);W=sheet.clientWidth;H=sheet.scrollHeight;ink.style.height=H+'px';ink.width=Math.round(W*dpr);ink.height=Math.round(H*dpr);redraw()}
+const u=()=>W/U;
+function drawS(s){const k=u();cx.lineCap=cx.lineJoin='round';
+if(s.t==='s'){cx.font=`${s.z*k}px serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s.e,s.x*k,s.y*k);return}
+const p=s.p;cx.strokeStyle=s.c;cx.fillStyle=s.c;
+if(s.t==='h'){cx.globalAlpha=.32;cx.lineWidth=s.w*k;cx.beginPath();cx.moveTo(p[0]*k,p[1]*k);for(let i=3;i<p.length;i+=3)cx.lineTo(p[i]*k,p[i+1]*k);if(p.length===3)cx.lineTo(p[0]*k+.1,p[1]*k);cx.stroke();cx.globalAlpha=1;return}
+if(p.length===3){cx.beginPath();cx.arc(p[0]*k,p[1]*k,s.w*k*.5,0,7);cx.fill();return}
+for(let i=3;i<p.length;i+=3)seg(s,i)}
+function seg(s,i){const k=u(),p=s.p,pr=(p[i-1]+p[i+2])/18;cx.lineWidth=Math.max(.6,s.w*k*(.35+pr*1.1));cx.beginPath();cx.moveTo(p[i-3]*k,p[i-2]*k);cx.lineTo(p[i]*k,p[i+1]*k);cx.stroke()}
+function redraw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);for(const s of pg(key).ink)drawS(s);if(cur)drawS(cur)}
+const pt=e=>{const r=ink.getBoundingClientRect(),k=u();return[Math.round((e.clientX-r.left)/k),Math.round((e.clientY-r.top)/k),Math.round((e.pointerType==='pen'?(e.pressure||.5):.5)*9)]};
+function snap(){hist.push(JSON.stringify(pg(key).ink));if(hist.length>40)hist.shift();updUndo()}
+function updUndo(){document.getElementById('undo').hidden=mode!=='ink'||!hist.length}
+function eraseAt(x,y){const r=14/u(),a=pg(key).ink,keep=a.filter(s=>{if(s.t==='s')return Math.hypot(s.x-x,s.y-y)>s.z*.55;for(let i=0;i<s.p.length;i+=3)if(Math.hypot(s.p[i]-x,s.p[i+1]-y)<r+s.w/2)return false;return true});
+if(keep.length!==a.length){if(!erasing.done){snap();erasing.done=1}pg(key).ink=keep;redraw();touch(key)}}
+ink.addEventListener('pointerdown',e=>{if(mode!=='ink'||(e.pointerType==='touch'&&!finger))return;e.preventDefault();ink.setPointerCapture(e.pointerId);const [x,y,p]=pt(e);
+if(tool==='era'){erasing={};eraseAt(x,y);return}
+if(tool==='stk'){snap();pg(key).ink.push({t:'s',e:sticker,x,y,z:Math.round(size*14/u())});redraw();touch(key);return}
+cur={t:tool==='hl'?'h':'p',c:color,w:+((tool==='hl'?size*6:size)/u()).toFixed(1),p:[x,y,p]};redraw()});
+ink.addEventListener('pointermove',e=>{if(!cur&&!erasing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+for(const ev of (evs.length?evs:[e])){const [x,y,p]=pt(ev);if(erasing){eraseAt(x,y);continue}const q=cur.p,n=q.length;if(Math.abs(q[n-3]-x)+Math.abs(q[n-2]-y)<2)continue;q.push(x,y,p);if(cur.t==='p'){cx.strokeStyle=cur.c;cx.lineCap='round';seg(cur,q.length-3)}}
+if(cur&&cur.t==='h')redraw()});
+const end=()=>{if(cur){snap();pg(key).ink.push(cur);cur=null;redraw();touch(key)}erasing=false};
+ink.addEventListener('pointerup',end);ink.addEventListener('pointercancel',end);
+const stopScroll=e=>{if(mode==='ink'&&(finger||[...e.touches].some(t=>t.touchType==='stylus')))e.preventDefault()};
+ink.addEventListener('touchstart',stopScroll,{passive:false});ink.addEventListener('touchmove',stopScroll,{passive:false});
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(sheet.clientWidth!==W||sheet.scrollHeight!==H)sizeInk()})).observe(sheet);
+
+const tb=document.getElementById('tb'),hint=document.getElementById('hint');
+tb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.mode){mode=b.dataset.mode;tb.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('inkmode',mode==='ink');
+document.getElementById('tools').hidden=mode!=='ink';stkEl.hidden=mode!=='ink'||tool!=='stk';hint.hidden=mode==='ink';ink.style.touchAction=finger&&mode==='ink'?'none':'';updUndo()}
+if(b.dataset.tool){tool=b.dataset.tool;tb.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b));stkEl.hidden=tool!=='stk'}
+if(b.dataset.col){color=b.dataset.col;tb.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));if(tool==='era'||tool==='stk')tb.querySelector('[data-tool=pen]').click()}
+if(b.dataset.sz){size=+b.dataset.sz;tb.querySelectorAll('[data-sz]').forEach(x=>x.classList.toggle('on',x===b))}
+if(b.dataset.s){sticker=b.dataset.s;stkEl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+if(b.id==='undo'&&hist.length){pg(key).ink=JSON.parse(hist.pop());redraw();touch(key);updUndo()}
+if(b.id==='finger'){finger=!finger;b.textContent='Doigt : '+(finger?'oui':'non');b.classList.toggle('on',finger);ink.style.touchAction=finger?'none':''}
+if(b.id==='clr'){if(b.dataset.sure){snap();pg(key).ink=[];redraw();touch(key);delete b.dataset.sure;b.textContent='Effacer la page'}else{b.dataset.sure=1;b.textContent='Sûre ? Touche encore';setTimeout(()=>{delete b.dataset.sure;b.textContent='Effacer la page'},3000)}}});
+
+/* ---------- sauvegarde ---------- */
+const msg=t=>{const m=document.getElementById('bkmsg');if(m)m.textContent=t};
+function restore(txt){try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;for(const k in o){if(o[k]&&typeof o[k]==='object'){S[k]={f:o[k].f||{},ink:Array.isArray(o[k].ink)?o[k].ink:[],ts:Date.now()};queue(k)}}saveLocalNow();render();msg('Sauvegarde restaurée ♡')}catch(e){msg("Ce texte n'est pas une sauvegarde valide.")}}
+paper.addEventListener('click',async e=>{if(e.target.id==='bkc'){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);msg('Copiée ! Colle-la dans Notes pour la garder.')}catch(err){const ta=document.getElementById('bkt');ta.value=t;ta.select();msg('Sélectionnée ci-dessous : touche Copier.')}}
+if(e.target.id==='bkr'){restore(document.getElementById('bkt').value)}});
+paper.addEventListener('change',e=>{if(e.target.id==='bkf'&&e.target.files[0])e.target.files[0].text().then(restore)});
+
+/* ---------- synchro compte (si disponible) ---------- */
+let coll=null;const dirty=new Set(),busy={};let ft=0;const st=document.getElementById('st');
+function queue(k){if(!coll)return;dirty.add(k);clearTimeout(ft);ft=setTimeout(flush,1500)}
+async function flush(){for(const k of [...dirty]){if(busy[k])continue;dirty.delete(k);busy[k]=1;
+try{await coll.doc(k).set({f:S[k].f,ink:S[k].ink,ts:S[k].ts});st.textContent='Enregistré dans ton compte'}catch(e){dirty.add(k);st.textContent=e&&e.code==='quota_exceeded'?'Espace plein : fais une sauvegarde':'Enregistré sur cet appareil'}
+busy[k]=0}if(dirty.size){clearTimeout(ft);ft=setTimeout(flush,3000)}}
+(async()=>{try{if(!window.claude)return;const db=await claude.use('db'),us=await claude.use('user');if(!db||!us)return;const id=await us.id();if(!id)return;
+const c=db.collection('data/users/'+id),snap=await c.limit(1000).get(),seen={};let ch=false;
+for(const d of snap.docs){const v=d.data();if(!v)continue;seen[d.id]=v.ts||0;if(!S[d.id]||(v.ts||0)>(S[d.id].ts||0)){S[d.id]={f:{...(v.f||{})},ink:Array.isArray(v.ink)?v.ink.slice():[],ts:v.ts||0};ch=true}}
+coll=c;st.textContent='Enregistré dans ton compte';for(const k in S)if((S[k].ts||0)>(seen[k]||0))queue(k);
+if(ch){saveLocalNow();if(!paper.contains(document.activeElement))render()}}catch(e){coll=null}})();
+
+render();
+}
+</script>
+</body>
+</html>
